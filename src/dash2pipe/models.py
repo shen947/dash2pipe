@@ -31,6 +31,8 @@ class Table(BaseModel):
 
     @model_validator(mode="after")
     def _unique_columns(self) -> "Table":
+        if not self.columns:
+            raise ValueError(f"table {self.name!r} has no columns")
         names = [c.name for c in self.columns]
         if len(names) != len(set(names)):
             raise ValueError(f"duplicate column names in table {self.name!r}")
