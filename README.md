@@ -2,7 +2,7 @@
 
 **Screenshot of a dashboard in. A guessed data model, SQL for every metric and a runnable pipeline out. Checked against the numbers on screen.**
 
-![dash2pipe demo](assets/demo.gif)
+![dash2pipe launch video](assets/demo.gif)
 
 > **Inference, not the real schema.** dash2pipe reads one screenshot and guesses how the data behind it could be modelled. It cannot see anyone's real database and never claims to.
 

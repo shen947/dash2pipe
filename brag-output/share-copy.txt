@@ -1,0 +1,1 @@
+Every dashboard hides a database. dash2pipe reads a screenshot, guesses the data model, writes SQL for each metric and builds a DuckDB pipeline, then runs the SQL against the numbers on screen and tells you which ones it can't reproduce. Open source, runs locally with your own key, and the demo needs none.
