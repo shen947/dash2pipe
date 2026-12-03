@@ -101,44 +101,54 @@ def _fk_map(bp: Blueprint) -> dict[tuple[str, str], tuple[str, str]]:
     return fks
 
 
-def _plan(bp: Blueprint):
+def _plan(bp: Blueprint, fact_rows: int = 1000, dim_rows: int = 20):
     """Decide which metrics the synthetic data will reproduce.
 
-    v1 rule: unfiltered sum / avg metrics on a numeric, non-key, non-foreign-key column, and
-    unfiltered counts of 1..ROW_CAP rows. When two metrics need the same thing with
-    different numbers, the first one wins.
+    v1 rule: unfiltered counts of 1..ROW_CAP rows, and unfiltered sum / avg metrics on a
+    numeric, non-key, non-foreign-key column. When two metrics on the same column imply
+    different totals (within 0.5%), the first one wins; consistent ones (a sum, an average
+    and a count that agree) are all reproduced.
     """
     tables = {t.name: t for t in bp.tables}
     fks = _fk_map(bp)
-    sums: dict[tuple[str, str], tuple[str, float]] = {}
     rows: dict[str, int] = {}
     seeded: set[str] = set()
-    for metric in bp.metrics:
-        if metric.filters and metric.filters.strip():
-            continue
-        if not metric.observed or metric.observed.value is None:
-            continue
-        value = metric.observed.value
-        table = tables.get(metric.table)
-        if table is None:
-            continue
-        if metric.aggregation == "count":
+
+    def usable(metric):
+        return (not (metric.filters and metric.filters.strip()) and metric.observed is not None
+                and metric.observed.value is not None and metric.table in tables)
+
+    for metric in bp.metrics:  # pass 1: row counts
+        if metric.aggregation == "count" and usable(metric):
+            value = metric.observed.value
             if not 1 <= round(value) <= ROW_CAP:
                 continue
             n = int(round(value))
-            if rows.get(table.name, n) != n:
+            if rows.get(metric.table, n) != n:
                 continue
-            rows[table.name] = n
+            rows[metric.table] = n
             seeded.add(metric.name)
-        elif metric.aggregation in ("sum", "avg"):
-            col = next((c for c in table.columns if c.name == metric.column), None)
-            if col is None or col.type not in ("int", "float") or col.role == "key":
-                continue
-            key = (table.name, col.name)
-            if key in fks or sums.get(key, (metric.aggregation, value)) != (metric.aggregation, value):
-                continue
-            sums[key] = (metric.aggregation, value)
-            seeded.add(metric.name)
+
+    def row_count(name: str) -> int:
+        return rows.get(name) or (fact_rows if tables[name].kind == "fact" else dim_rows)
+
+    sums: dict[tuple[str, str], float] = {}
+    for metric in bp.metrics:  # pass 2: sums and averages
+        if metric.aggregation not in ("sum", "avg") or not usable(metric):
+            continue
+        table = tables[metric.table]
+        col = next((c for c in table.columns if c.name == metric.column), None)
+        if col is None or col.type not in ("int", "float") or col.role == "key":
+            continue
+        key = (table.name, col.name)
+        if key in fks:
+            continue
+        value = metric.observed.value
+        implied = value * row_count(table.name) if metric.aggregation == "avg" else value
+        if key in sums and abs(implied - sums[key]) > 0.005 * abs(sums[key]):
+            continue
+        sums.setdefault(key, implied)
+        seeded.add(metric.name)
     return sums, rows, seeded, fks
 
 
@@ -161,7 +171,7 @@ def _generation_order(tables: list[Table], fks) -> list[Table]:
 
 
 def make_spec(bp: Blueprint, seed: int = 42, fact_rows: int = 1000, dim_rows: int = 20) -> dict:
-    sums, rows, _, fks = _plan(bp)
+    sums, rows, _, fks = _plan(bp, fact_rows, dim_rows)
     spec_tables = []
     for table in _generation_order(bp.tables, fks):
         n = rows.get(table.name) or (fact_rows if table.kind == "fact" else dim_rows)
@@ -170,8 +180,7 @@ def make_spec(bp: Blueprint, seed: int = 42, fact_rows: int = 1000, dim_rows: in
             key = (table.name, col.name)
             scale = None
             if key in sums:
-                aggregation, value = sums[key]
-                scale = value * n if aggregation == "avg" else value
+                scale = sums[key]
             columns.append({
                 "name": col.name, "type": col.type, "role": col.role,
                 "fk": list(fks[key]) if key in fks else None,

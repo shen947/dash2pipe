@@ -110,6 +110,27 @@ def test_conflicting_metrics_only_first_seeded(bp):
     assert seeded_metrics(bp) == {"First"}
 
 
+def test_consistent_sum_avg_and_count_are_all_reproduced(bp, tmp_path):
+    bp.metrics = [
+        metric("Sales"),
+        metric("Orders", "count", None, "SELECT COUNT(*) FROM sales", "1,500", 1500.0),
+        metric("AOV", "avg", "amount", "SELECT AVG(amount) FROM sales", "AED 800", 800.0),
+        metric("Wrong AOV", "avg", "amount", "SELECT AVG(amount) FROM sales", "AED 950", 950.0),
+    ]
+    assert seeded_metrics(bp) == {"Sales", "Orders", "AOV"}
+    generate_database(bp, tmp_path / "d.duckdb")
+    assert run_sql(tmp_path / "d.duckdb", "SELECT AVG(amount) FROM sales") == pytest.approx(800, rel=0.01)
+
+
+def test_count_listed_after_avg_still_sets_the_row_count(bp, tmp_path):
+    bp.metrics = [
+        metric("AOV", "avg", "amount", "SELECT AVG(amount) FROM sales", "AED 800", 800.0),
+        metric("Orders", "count", None, "SELECT COUNT(*) FROM sales", "1,500", 1500.0),
+    ]
+    generate_database(bp, tmp_path / "d.duckdb")
+    assert run_sql(tmp_path / "d.duckdb", "SELECT AVG(amount) FROM sales") == pytest.approx(800, rel=0.01)
+
+
 def test_same_value_twice_seeds_both(bp):
     bp.metrics = [metric("First"), metric("Second")]
     assert seeded_metrics(bp) == {"First", "Second"}
