@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dash2pipe"
+version = "0.1.0"
+description = "Turn a dashboard screenshot into an inferred data model, SQL and a runnable DuckDB pipeline, checked against the numbers on screen."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = [
+  "anthropic>=0.40",
+  "pydantic>=2.5",
+  "duckdb>=1.0",
+  "typer>=0.12",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+dash2pipe = "dash2pipe.cli:app"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+dash2pipe = ["samples/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
