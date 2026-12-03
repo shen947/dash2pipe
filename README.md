@@ -6,7 +6,7 @@
 
 > **Inference, not the real schema.** dash2pipe reads one screenshot and guesses how the data behind it could be modelled. It cannot see anyone's real database and never claims to.
 
-[Watch the 54-second demo](assets/dash2pipe_demo.mp4) · [Browse the sample gallery](docs/index.html) (a static site, hostable on GitHub Pages)
+[Watch the launch video](assets/dash2pipe_launch.mp4) | [Browse the sample gallery](docs/index.html) (a static site, hostable on GitHub Pages)
 
 ## Why
 
@@ -46,9 +46,17 @@ dash2pipe run my_dashboard.png --out out
 ```
 
 - **Bring your own key.** The key is read from the environment, sent only to the Anthropic API, and never stored, logged or written to any output file (a test checks this).
-- Model: `claude-sonnet-5-5` by default; override with `DASH2PIPE_MODEL`.
+- Model: `claude-sonnet-5-5` by default; override with `--model` or `DASH2PIPE_MODEL`.
 - One screenshot is one API call (plus one retry if the model returns invalid JSON). It reads PNG, JPEG, WebP or GIF up to 5 MB.
 - Use screenshots of **public dashboards** (credit the source) or your own. Nothing in this repo reverse engineers anyone's systems.
+
+### Fix the model by hand, then rebuild
+
+Vision models misread things. Edit `out/blueprint.json` (the JSON Schema is `dash2pipe schema`), then rebuild everything, with no key and no network:
+
+```bash
+dash2pipe build out/blueprint.json --out out2 --screenshot my_dashboard.png
+```
 
 ## The round-trip check
 
@@ -99,7 +107,7 @@ The three bundled dashboards are **invented** (no real company or data), drawn b
 
 ```bash
 pip install -e ".[dev]"
-pytest                                    # 90 tests, offline: the model call is injected
+pytest                                    # 95 tests, offline: the model call is injected
 ```
 
 The language model sits behind a one-method `LLMClient` protocol, so everything except the single live API call is tested offline with a fake client.
@@ -114,7 +122,7 @@ src/dash2pipe/
   check.py      the round-trip check
   render.py     markdown / SQL / Mermaid / evidence
   site.py       static gallery
-  cli.py        run, demo, site
+  cli.py        run, build, demo, schema, site
 ```
 
 ## Credits

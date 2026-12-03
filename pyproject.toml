@@ -9,6 +9,13 @@ description = "Turn a dashboard screenshot into an inferred data model, SQL and 
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
+authors = [{ name = "Shubham Singh" }]
+keywords = ["data-engineering", "duckdb", "sql", "dashboards", "reverse-engineering", "llm"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: MIT License",
+  "Topic :: Database",
+]
 dependencies = [
   "anthropic>=0.40",
   "pydantic>=2.5",
@@ -26,7 +33,7 @@ dash2pipe = "dash2pipe.cli:app"
 where = ["src"]
 
 [tool.setuptools.package-data]
-dash2pipe = ["samples/*"]
+dash2pipe = ["samples/*", "site_assets/fonts/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
