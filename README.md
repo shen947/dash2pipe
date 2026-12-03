@@ -1,12 +1,14 @@
 # dash2pipe
 
+[![tests](https://github.com/shen947/dash2pipe/actions/workflows/ci.yml/badge.svg)](https://github.com/shen947/dash2pipe/actions/workflows/ci.yml)
+
 **Screenshot of a dashboard in. A guessed data model, SQL for every metric and a runnable pipeline out. Checked against the numbers on screen.**
 
 ![dash2pipe launch video](assets/demo.gif)
 
 > **Inference, not the real schema.** dash2pipe reads one screenshot and guesses how the data behind it could be modelled. It cannot see anyone's real database and never claims to.
 
-[Watch the launch video](assets/dash2pipe_launch.mp4) | [Browse the sample gallery](docs/index.html) (a static site, hostable on GitHub Pages)
+**[Live site](https://shen947.github.io/dash2pipe/)** | [Watch the launch video](assets/dash2pipe_launch.mp4) | [Sample: the check catching a wrong query](https://shen947.github.io/dash2pipe/saas/index.html)
 
 ## Why
 
@@ -16,8 +18,17 @@ dash2pipe turns that question into a repeatable process, and adds the one thing 
 
 ## Try it in 60 seconds (no API key)
 
+Install straight from GitHub:
+
 ```bash
-git clone https://github.com/<you>/dash2pipe && cd dash2pipe
+pip install git+https://github.com/shen947/dash2pipe
+dash2pipe demo --sample saas --out out
+```
+
+Or clone it:
+
+```bash
+git clone https://github.com/shen947/dash2pipe && cd dash2pipe
 pip install .
 dash2pipe demo --out out                  # also: --sample saas, --sample logistics
 ```

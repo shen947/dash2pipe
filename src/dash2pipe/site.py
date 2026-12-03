@@ -269,7 +269,7 @@ def build_site(samples: list[Path], dest: Path, repo_url: str | None = None) -> 
         cards.append(f'<a class="sample" href="{esc(slug, quote=True)}/index.html">{img}<div>'
                      f"<h3>{esc(bp.title)}</h3><p>{len(bp.metrics)} metrics read from the screenshot, "
                      f"modelled as {len(bp.tables)} tables.</p>{_tally(checks)}</div></a>")
-    clone = esc(repo_url, quote=True) if repo_url else "https://github.com/YOUR-NAME/dash2pipe"
+    clone = esc(repo_url, quote=True) if repo_url else "https://github.com/shen947/dash2pipe"
     source_btn = (f'<a class="btn" href="{esc(repo_url, quote=True)}" rel="noopener noreferrer">View the source</a>'
                   if repo_url else "")
     body = f"""<section class="hero"><div>
@@ -291,8 +291,7 @@ then runs on it and gets one of four results.</p></div>
 <div class="band" id="run"><h2>Run it yourself</h2>
 <p class="muted" style="max-width:44em">Nothing is uploaded to this site. You run dash2pipe on your own machine, with your own
 Anthropic API key, which is read from the environment and never stored. The demo needs no key.</p>
-<div class="codebox"><button class="copy" type="button">Copy</button><pre><code>git clone {clone}
-cd dash2pipe &amp;&amp; pip install .
+<div class="codebox"><button class="copy" type="button">Copy</button><pre><code>pip install git+{clone}
 
 dash2pipe demo --sample saas --out out        # no API key needed
 export ANTHROPIC_API_KEY=...                  # your own key
