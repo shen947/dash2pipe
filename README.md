@@ -99,7 +99,7 @@ The three bundled dashboards are **invented** (no real company or data), drawn b
 
 ```bash
 pip install -e ".[dev]"
-pytest                                    # 86 tests, offline: the model call is injected
+pytest                                    # 90 tests, offline: the model call is injected
 ```
 
 The language model sits behind a one-method `LLMClient` protocol, so everything except the single live API call is tested offline with a fake client.
