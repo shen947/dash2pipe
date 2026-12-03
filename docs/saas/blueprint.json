@@ -1,0 +1,172 @@
+{
+  "title": "Skyline Cloud - Subscription health",
+  "is_dashboard": true,
+  "reason": null,
+  "tables": [
+    {
+      "name": "subscriptions",
+      "kind": "fact",
+      "columns": [
+        {
+          "name": "subscription_id",
+          "type": "int",
+          "role": "key"
+        },
+        {
+          "name": "customer_id",
+          "type": "int",
+          "role": "key"
+        },
+        {
+          "name": "plan_id",
+          "type": "int",
+          "role": "key"
+        },
+        {
+          "name": "started_on",
+          "type": "date",
+          "role": "dimension"
+        },
+        {
+          "name": "mrr",
+          "type": "float",
+          "role": "measure"
+        },
+        {
+          "name": "churned",
+          "type": "bool",
+          "role": "dimension"
+        }
+      ]
+    },
+    {
+      "name": "customers",
+      "kind": "dim",
+      "columns": [
+        {
+          "name": "customer_id",
+          "type": "int",
+          "role": "key"
+        },
+        {
+          "name": "company",
+          "type": "text",
+          "role": "dimension"
+        },
+        {
+          "name": "country",
+          "type": "text",
+          "role": "dimension"
+        }
+      ]
+    },
+    {
+      "name": "plans",
+      "kind": "dim",
+      "columns": [
+        {
+          "name": "plan_id",
+          "type": "int",
+          "role": "key"
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "role": "dimension"
+        }
+      ]
+    }
+  ],
+  "joins": [
+    {
+      "left": "subscriptions.customer_id",
+      "right": "customers.customer_id"
+    },
+    {
+      "left": "subscriptions.plan_id",
+      "right": "plans.plan_id"
+    }
+  ],
+  "metrics": [
+    {
+      "name": "MRR",
+      "definition": "Monthly recurring revenue: sum of the monthly amount over active subscriptions.",
+      "aggregation": "sum",
+      "table": "subscriptions",
+      "column": "mrr",
+      "sql": "SELECT SUM(mrr) FROM subscriptions",
+      "filters": null,
+      "observed": {
+        "raw": "AED 480K",
+        "value": 480000.0
+      },
+      "confidence": "high",
+      "source": "seen"
+    },
+    {
+      "name": "Active Customers",
+      "definition": "Number of active customers, one subscription row each.",
+      "aggregation": "count",
+      "table": "subscriptions",
+      "column": null,
+      "sql": "SELECT COUNT(DISTINCT plan_id) FROM subscriptions",
+      "filters": null,
+      "observed": {
+        "raw": "320",
+        "value": 320.0
+      },
+      "confidence": "high",
+      "source": "seen"
+    },
+    {
+      "name": "ARPA",
+      "definition": "Average revenue per account: average monthly amount per subscription.",
+      "aggregation": "avg",
+      "table": "subscriptions",
+      "column": "mrr",
+      "sql": "SELECT AVG(mrr) FROM subscriptions",
+      "filters": null,
+      "observed": {
+        "raw": "AED 1,500",
+        "value": 1500.0
+      },
+      "confidence": "high",
+      "source": "seen"
+    },
+    {
+      "name": "Monthly Churn",
+      "definition": "Share of subscriptions that churned, as a percentage.",
+      "aggregation": "ratio",
+      "table": "subscriptions",
+      "column": "churned",
+      "sql": "SELECT 100.0 * AVG(CASE WHEN churned THEN 1 ELSE 0 END) FROM subscriptions",
+      "filters": null,
+      "observed": {
+        "raw": "2.1%",
+        "value": 2.1
+      },
+      "confidence": "medium",
+      "source": "seen"
+    },
+    {
+      "name": "Enterprise MRR",
+      "definition": "MRR from the Enterprise plan only (the fourth bar of the chart).",
+      "aggregation": "sum",
+      "table": "subscriptions",
+      "column": "mrr",
+      "sql": "SELECT SUM(s.mrr) FROM subscriptions s JOIN plans p ON s.plan_id = p.plan_id WHERE p.name = 'Enterprise'",
+      "filters": "plans.name = 'Enterprise'",
+      "observed": {
+        "raw": "120K",
+        "value": 120000.0
+      },
+      "confidence": "medium",
+      "source": "seen"
+    }
+  ],
+  "notes": [
+    "Bundled demo with a deliberate mistake: the Active Customers query counts distinct plans instead of rows. It is a plausible slip, and the round-trip check catches it as a mismatch.",
+    "Trial to Paid (18%) was not modelled: it needs a trials table that the screenshot gives no evidence for.",
+    "Monthly Churn and Enterprise MRR are shown as unchecked: v1 only reproduces unfiltered sum, count and avg metrics."
+  ]
+}

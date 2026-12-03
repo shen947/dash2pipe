@@ -1,0 +1,37 @@
+[
+  {
+    "name": "Shipments",
+    "status": "match",
+    "expected": 12400.0,
+    "actual": 12400.0,
+    "detail": "off by 0.0%"
+  },
+  {
+    "name": "Freight Cost",
+    "status": "match",
+    "expected": 3100000.0,
+    "actual": 3100000.000000013,
+    "detail": "off by 0.0%"
+  },
+  {
+    "name": "Cost per Shipment",
+    "status": "match",
+    "expected": 250.0,
+    "actual": 250.00000000000105,
+    "detail": "off by 0.0%"
+  },
+  {
+    "name": "On-time Rate",
+    "status": "unchecked",
+    "expected": 93.0,
+    "actual": null,
+    "detail": "v1 can only reproduce sum, count and avg metrics (this one is ratio)"
+  },
+  {
+    "name": "Delayed Shipments",
+    "status": "unchecked",
+    "expected": 870.0,
+    "actual": null,
+    "detail": "filtered metric: v1 does not seed data for filters"
+  }
+]

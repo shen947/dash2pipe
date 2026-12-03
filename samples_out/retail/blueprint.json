@@ -1,0 +1,142 @@
+{
+  "title": "Demo Retail Co. - Sales overview",
+  "is_dashboard": true,
+  "reason": null,
+  "tables": [
+    {
+      "name": "sales",
+      "kind": "fact",
+      "columns": [
+        {
+          "name": "order_id",
+          "type": "int",
+          "role": "key"
+        },
+        {
+          "name": "region_id",
+          "type": "int",
+          "role": "key"
+        },
+        {
+          "name": "order_date",
+          "type": "date",
+          "role": "dimension"
+        },
+        {
+          "name": "amount",
+          "type": "float",
+          "role": "measure"
+        },
+        {
+          "name": "returned",
+          "type": "bool",
+          "role": "dimension"
+        }
+      ]
+    },
+    {
+      "name": "regions",
+      "kind": "dim",
+      "columns": [
+        {
+          "name": "region_id",
+          "type": "int",
+          "role": "key"
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "role": "dimension"
+        }
+      ]
+    }
+  ],
+  "joins": [
+    {
+      "left": "sales.region_id",
+      "right": "regions.region_id"
+    }
+  ],
+  "metrics": [
+    {
+      "name": "Total Sales",
+      "definition": "Sum of order amounts over the year, all regions.",
+      "aggregation": "sum",
+      "table": "sales",
+      "column": "amount",
+      "sql": "SELECT SUM(amount) FROM sales",
+      "filters": null,
+      "observed": {
+        "raw": "AED 1.2M",
+        "value": 1200000.0
+      },
+      "confidence": "high",
+      "source": "seen"
+    },
+    {
+      "name": "Orders",
+      "definition": "Number of orders, one row per order.",
+      "aggregation": "count",
+      "table": "sales",
+      "column": null,
+      "sql": "SELECT COUNT(*) FROM sales",
+      "filters": null,
+      "observed": {
+        "raw": "1,500",
+        "value": 1500.0
+      },
+      "confidence": "high",
+      "source": "seen"
+    },
+    {
+      "name": "Avg Order Value",
+      "definition": "Average order amount (Total Sales divided by Orders).",
+      "aggregation": "avg",
+      "table": "sales",
+      "column": "amount",
+      "sql": "SELECT AVG(amount) FROM sales",
+      "filters": null,
+      "observed": {
+        "raw": "AED 800",
+        "value": 800.0
+      },
+      "confidence": "high",
+      "source": "seen"
+    },
+    {
+      "name": "Return Rate",
+      "definition": "Share of orders that were returned, as a percentage.",
+      "aggregation": "ratio",
+      "table": "sales",
+      "column": "returned",
+      "sql": "SELECT 100.0 * AVG(CASE WHEN returned THEN 1 ELSE 0 END) FROM sales",
+      "filters": null,
+      "observed": {
+        "raw": "4.2%",
+        "value": 4.2
+      },
+      "confidence": "medium",
+      "source": "seen"
+    },
+    {
+      "name": "UAE Sales",
+      "definition": "Sum of order amounts for the UAE region only.",
+      "aggregation": "sum",
+      "table": "sales",
+      "column": "amount",
+      "sql": "SELECT SUM(s.amount) FROM sales s JOIN regions r ON s.region_id = r.region_id WHERE r.name = 'UAE'",
+      "filters": "regions.name = 'UAE'",
+      "observed": {
+        "raw": "AED 640K",
+        "value": 640000.0
+      },
+      "confidence": "medium",
+      "source": "seen"
+    }
+  ],
+  "notes": [
+    "Bundled demo: this blueprint was written by hand to match the bundled sample screenshot, so the demo needs no API key.",
+    "Return Rate and UAE Sales are shown as unchecked: v1 only reproduces unfiltered sum, count and avg metrics.",
+    "The bar chart (sales by region) and line chart (orders per month) were not turned into metrics."
+  ]
+}

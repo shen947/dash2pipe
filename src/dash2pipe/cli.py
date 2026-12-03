@@ -53,14 +53,27 @@ def run(
     typer.echo("Remember: this is an inference from one screenshot, not the real schema.")
 
 
+SAMPLES = {
+    "retail": ("sample_blueprint.json", "sample_dashboard.png"),
+    "saas": ("sample_saas.json", "sample_saas.png"),
+    "logistics": ("sample_logistics.json", "sample_logistics.png"),
+}
+
+
 @app.command()
-def demo(out: Path = typer.Option(..., "--out", help="Folder to write the results to.")) -> None:
-    """Run on the bundled sample dashboard. No API key, no network."""
+def demo(
+    out: Path = typer.Option(..., "--out", help="Folder to write the results to."),
+    sample: str = typer.Option("retail", "--sample", help="Bundled sample: " + ", ".join(SAMPLES) + "."),
+) -> None:
+    """Run on a bundled sample dashboard. No API key, no network."""
+    if sample not in SAMPLES:
+        _fail(f"unknown sample {sample!r}; choose one of: {', '.join(SAMPLES)}", 2)
+    blueprint_file, image_file = SAMPLES[sample]
     samples = resources.files("dash2pipe") / "samples"
-    bp = Blueprint.model_validate_json((samples / "sample_blueprint.json").read_text(encoding="utf-8"))
-    with resources.as_file(samples / "sample_dashboard.png") as shot:
+    bp = Blueprint.model_validate_json((samples / blueprint_file).read_text(encoding="utf-8"))
+    with resources.as_file(samples / image_file) as shot:
         checks = build_all(bp, out, screenshot=Path(shot))
-    typer.echo(f"Wrote {out}/  (bundled sample, {len(bp.metrics)} metrics, {len(bp.tables)} tables)")
+    typer.echo(f"Wrote {out}/  (bundled {sample} sample, {len(bp.metrics)} metrics, {len(bp.tables)} tables)")
     typer.echo(summarize(checks))
 
 

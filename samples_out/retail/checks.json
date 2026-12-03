@@ -1,0 +1,37 @@
+[
+  {
+    "name": "Total Sales",
+    "status": "match",
+    "expected": 1200000.0,
+    "actual": 1199999.9999999986,
+    "detail": "off by 0.0%"
+  },
+  {
+    "name": "Orders",
+    "status": "match",
+    "expected": 1500.0,
+    "actual": 1500.0,
+    "detail": "off by 0.0%"
+  },
+  {
+    "name": "Avg Order Value",
+    "status": "match",
+    "expected": 800.0,
+    "actual": 799.9999999999991,
+    "detail": "off by 0.0%"
+  },
+  {
+    "name": "Return Rate",
+    "status": "unchecked",
+    "expected": 4.2,
+    "actual": null,
+    "detail": "v1 can only reproduce sum, count and avg metrics (this one is ratio)"
+  },
+  {
+    "name": "UAE Sales",
+    "status": "unchecked",
+    "expected": 640000.0,
+    "actual": null,
+    "detail": "filtered metric: v1 does not seed data for filters"
+  }
+]

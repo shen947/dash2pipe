@@ -1,0 +1,20 @@
+erDiagram
+    subscriptions {
+        int subscription_id PK
+        int customer_id FK
+        int plan_id FK
+        date started_on
+        float mrr
+        bool churned
+    }
+    customers {
+        int customer_id PK
+        text company
+        text country
+    }
+    plans {
+        int plan_id PK
+        text name
+    }
+    subscriptions }o--|| customers : "customer_id"
+    subscriptions }o--|| plans : "plan_id"

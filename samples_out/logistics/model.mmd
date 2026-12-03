@@ -1,0 +1,20 @@
+erDiagram
+    shipments {
+        int shipment_id PK
+        int lane_id FK
+        int mode_id FK
+        date shipped_on
+        float freight_cost
+        bool delayed
+    }
+    lanes {
+        int lane_id PK
+        text origin
+        text destination
+    }
+    modes {
+        int mode_id PK
+        text name
+    }
+    shipments }o--|| lanes : "lane_id"
+    shipments }o--|| modes : "mode_id"

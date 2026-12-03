@@ -1,0 +1,172 @@
+{
+  "title": "Gulfline Freight - Operations",
+  "is_dashboard": true,
+  "reason": null,
+  "tables": [
+    {
+      "name": "shipments",
+      "kind": "fact",
+      "columns": [
+        {
+          "name": "shipment_id",
+          "type": "int",
+          "role": "key"
+        },
+        {
+          "name": "lane_id",
+          "type": "int",
+          "role": "key"
+        },
+        {
+          "name": "mode_id",
+          "type": "int",
+          "role": "key"
+        },
+        {
+          "name": "shipped_on",
+          "type": "date",
+          "role": "dimension"
+        },
+        {
+          "name": "freight_cost",
+          "type": "float",
+          "role": "measure"
+        },
+        {
+          "name": "delayed",
+          "type": "bool",
+          "role": "dimension"
+        }
+      ]
+    },
+    {
+      "name": "lanes",
+      "kind": "dim",
+      "columns": [
+        {
+          "name": "lane_id",
+          "type": "int",
+          "role": "key"
+        },
+        {
+          "name": "origin",
+          "type": "text",
+          "role": "dimension"
+        },
+        {
+          "name": "destination",
+          "type": "text",
+          "role": "dimension"
+        }
+      ]
+    },
+    {
+      "name": "modes",
+      "kind": "dim",
+      "columns": [
+        {
+          "name": "mode_id",
+          "type": "int",
+          "role": "key"
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "role": "dimension"
+        }
+      ]
+    }
+  ],
+  "joins": [
+    {
+      "left": "shipments.lane_id",
+      "right": "lanes.lane_id"
+    },
+    {
+      "left": "shipments.mode_id",
+      "right": "modes.mode_id"
+    }
+  ],
+  "metrics": [
+    {
+      "name": "Shipments",
+      "definition": "Number of shipments, one row per shipment.",
+      "aggregation": "count",
+      "table": "shipments",
+      "column": null,
+      "sql": "SELECT COUNT(*) FROM shipments",
+      "filters": null,
+      "observed": {
+        "raw": "12,400",
+        "value": 12400.0
+      },
+      "confidence": "high",
+      "source": "seen"
+    },
+    {
+      "name": "Freight Cost",
+      "definition": "Total freight cost across all shipments.",
+      "aggregation": "sum",
+      "table": "shipments",
+      "column": "freight_cost",
+      "sql": "SELECT SUM(freight_cost) FROM shipments",
+      "filters": null,
+      "observed": {
+        "raw": "USD 3.1M",
+        "value": 3100000.0
+      },
+      "confidence": "high",
+      "source": "seen"
+    },
+    {
+      "name": "Cost per Shipment",
+      "definition": "Average freight cost per shipment (Freight Cost divided by Shipments).",
+      "aggregation": "avg",
+      "table": "shipments",
+      "column": "freight_cost",
+      "sql": "SELECT AVG(freight_cost) FROM shipments",
+      "filters": null,
+      "observed": {
+        "raw": "USD 250",
+        "value": 250.0
+      },
+      "confidence": "high",
+      "source": "seen"
+    },
+    {
+      "name": "On-time Rate",
+      "definition": "Share of shipments that were not delayed, as a percentage.",
+      "aggregation": "ratio",
+      "table": "shipments",
+      "column": "delayed",
+      "sql": "SELECT 100.0 * AVG(CASE WHEN delayed THEN 0 ELSE 1 END) FROM shipments",
+      "filters": null,
+      "observed": {
+        "raw": "93%",
+        "value": 93.0
+      },
+      "confidence": "medium",
+      "source": "seen"
+    },
+    {
+      "name": "Delayed Shipments",
+      "definition": "Count of shipments flagged as delayed.",
+      "aggregation": "count",
+      "table": "shipments",
+      "column": null,
+      "sql": "SELECT COUNT(*) FROM shipments WHERE delayed",
+      "filters": "delayed = true",
+      "observed": {
+        "raw": "870",
+        "value": 870.0
+      },
+      "confidence": "medium",
+      "source": "seen"
+    }
+  ],
+  "notes": [
+    "Bundled demo: the blueprint was written by hand to match the bundled sample screenshot, so the demo needs no API key.",
+    "On-time Rate and Delayed Shipments agree with each other (870 of 12,400 is 7%, so 93% on time), but v1 reports them as unchecked because they are a ratio and a filtered count.",
+    "The bar chart (shipments by mode) and line chart (shipments per month) were not turned into metrics."
+  ]
+}

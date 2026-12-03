@@ -1,0 +1,64 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gulfline Freight - Operations · dash2pipe</title><style>
+:root{--bg:#f6f7fb;--card:#fff;--ink:#1b2233;--muted:#667089;--line:#e2e6f0;--accent:#0f9d8a;
+--ok:#0f7b5f;--okbg:#dff5ec;--bad:#b3261e;--badbg:#fde6e4;--idle:#566079;--idlebg:#e9ecf4;--warn:#8a5a00;--warnbg:#fff0cf;--code:#f0f2f8}
+@media (prefers-color-scheme:dark){:root{--bg:#0e121c;--card:#161b28;--ink:#e8ecf5;--muted:#9aa4bd;--line:#262d3f;
+--accent:#3ed1bb;--ok:#6fe0b8;--okbg:#10382d;--bad:#ff9d96;--badbg:#401b19;--idle:#aab3c9;--idlebg:#222a3b;--warn:#ffd27a;--warnbg:#3b2d0c;--code:#1d2333}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1060px;margin:0 auto;padding:40px 20px 80px}a{color:var(--accent)}
+h1{font-size:2.3rem;line-height:1.15;margin:0 0 8px;letter-spacing:-.02em}h2{margin:44px 0 12px;font-size:1.3rem}
+.lede{font-size:1.15rem;color:var(--muted);max-width:44em;margin:0 0 20px}
+.banner{border:1px solid var(--line);border-left:4px solid var(--accent);background:var(--card);padding:12px 16px;border-radius:10px;margin:18px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;text-decoration:none;color:inherit;display:block}
+.card img{width:100%;display:block;border-bottom:1px solid var(--line);background:#fff}.card div{padding:14px 16px}
+.card h3{margin:0 0 4px;font-size:1.05rem}.muted{color:var(--muted)}.small{font-size:.9rem}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:16px 0}
+.step{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}.step b{color:var(--accent)}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:.93rem}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted);font-weight:600;background:var(--code)}
+tr:last-child td{border-bottom:0}.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.badge{display:inline-block;padding:1px 9px;border-radius:99px;font-size:.8rem;font-weight:600}
+.match{color:var(--ok);background:var(--okbg)}.mismatch{color:var(--bad);background:var(--badbg)}
+.unchecked{color:var(--idle);background:var(--idlebg)}.sql_invalid{color:var(--warn);background:var(--warnbg)}
+pre{background:var(--code);border:1px solid var(--line);border-radius:10px;padding:12px 14px;overflow:auto;font-size:.88rem}
+details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 14px;margin:8px 0}summary{cursor:pointer;font-weight:600}
+details pre{margin:10px 0 4px}.shot{width:100%;border:1px solid var(--line);border-radius:12px;background:#fff}
+.mermaid{background:var(--card);text-align:center}.downloads a{margin-right:16px}.tally span{margin-right:10px}
+footer{margin-top:60px;color:var(--muted);font-size:.9rem}code{background:var(--code);padding:1px 5px;border-radius:5px}
+</style><script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({startOnLoad: true, theme: window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "neutral"});
+</script></head><body><main><p><a href="../index.html">&larr; All samples</a></p><h1>Gulfline Freight - Operations</h1>
+<div class="banner"><b>Inference, not the real schema.</b> dash2pipe read this one screenshot and guessed how the data behind it could be modelled.</div>
+<p class="muted small">Source: Invented sample dashboard bundled with dash2pipe (no real company or data)</p><img class="shot" src="screenshot.png" alt="Screenshot of the dashboard that was analysed">
+<h2>What it inferred, and what the round-trip check said</h2><div class="tally"><span><span class="badge match">match</span> 3</span><span><span class="badge unchecked">unchecked</span> 2</span></div>
+<table><thead><tr><th>Metric</th><th class="num">On screen</th><th>Source</th><th>Check</th><th class="num">Reproduced</th></tr></thead>
+<tbody><tr><td><b>Shipments</b><br><span class='muted small'>Number of shipments, one row per shipment.</span></td><td class='num'>12,400</td><td>seen · high</td><td><span class="badge match">match</span><br><span class='muted small'>off by 0.0%</span></td><td class='num'>12,400</td></tr><tr><td><b>Freight Cost</b><br><span class='muted small'>Total freight cost across all shipments.</span></td><td class='num'>USD 3.1M</td><td>seen · high</td><td><span class="badge match">match</span><br><span class='muted small'>off by 0.0%</span></td><td class='num'>3,100,000</td></tr><tr><td><b>Cost per Shipment</b><br><span class='muted small'>Average freight cost per shipment (Freight Cost divided by Shipments).</span></td><td class='num'>USD 250</td><td>seen · high</td><td><span class="badge match">match</span><br><span class='muted small'>off by 0.0%</span></td><td class='num'>250</td></tr><tr><td><b>On-time Rate</b><br><span class='muted small'>Share of shipments that were not delayed, as a percentage.</span></td><td class='num'>93%</td><td>seen · medium</td><td><span class="badge unchecked">unchecked</span><br><span class='muted small'>v1 can only reproduce sum, count and avg metrics (this one is ratio)</span></td><td class='num'></td></tr><tr><td><b>Delayed Shipments</b><br><span class='muted small'>Count of shipments flagged as delayed.</span></td><td class='num'>870</td><td>seen · medium</td><td><span class="badge unchecked">unchecked</span><br><span class='muted small'>filtered metric: v1 does not seed data for filters</span></td><td class='num'></td></tr></tbody></table>
+<p class="muted small">v1 reproduces unfiltered <b>sum</b>, <b>count</b> and <b>avg</b> metrics. Ratios, filtered metrics and anything without a visible number are reported as <i>unchecked</i>, never as a pass. Because the fake data is built to reproduce the numbers on screen, a <i>match</i> shows the SQL is wired consistently to the model; it does not prove the model is how the real system works.</p>
+<h2>Guessed data model</h2><pre class="mermaid">erDiagram
+    shipments {
+        int shipment_id PK
+        int lane_id FK
+        int mode_id FK
+        date shipped_on
+        float freight_cost
+        bool delayed
+    }
+    lanes {
+        int lane_id PK
+        text origin
+        text destination
+    }
+    modes {
+        int mode_id PK
+        text name
+    }
+    shipments }o--|| lanes : &quot;lane_id&quot;
+    shipments }o--|| modes : &quot;mode_id&quot;
+</pre>
+<h2>SQL per metric</h2><details><summary>Shipments</summary><pre><code>SELECT COUNT(*) FROM shipments</code></pre></details><details><summary>Freight Cost</summary><pre><code>SELECT SUM(freight_cost) FROM shipments</code></pre></details><details><summary>Cost per Shipment</summary><pre><code>SELECT AVG(freight_cost) FROM shipments</code></pre></details><details><summary>On-time Rate</summary><pre><code>SELECT 100.0 * AVG(CASE WHEN delayed THEN 0 ELSE 1 END) FROM shipments</code></pre></details><details><summary>Delayed Shipments</summary><pre><code>SELECT COUNT(*) FROM shipments WHERE delayed</code></pre></details>
+<h2>Run it yourself</h2><p class="downloads"><a href="pipeline/build.py">build.py</a> <a href="pipeline/schema.sql">schema.sql</a> <a href="evidence.md">evidence.md</a> <a href="blueprint.json">blueprint.json</a> <a href="model.mmd">model.mmd</a></p>
+<pre><code>pip install duckdb
+python build.py        # rebuilds the synthetic database, then query it with DuckDB</code></pre>
+<h2>Notes</h2><ul><li>Bundled demo: the blueprint was written by hand to match the bundled sample screenshot, so the demo needs no API key.</li><li>On-time Rate and Delayed Shipments agree with each other (870 of 12,400 is 7%, so 93% on time), but v1 reports them as unchecked because they are a ratio and a filtered count.</li><li>The bar chart (shipments by mode) and line chart (shipments per month) were not turned into metrics.</li></ul>
+<footer>Generated by dash2pipe. </footer></main></body></html>

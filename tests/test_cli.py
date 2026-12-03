@@ -33,6 +33,26 @@ def test_demo_works_without_key(tmp_path, monkeypatch):
     assert "3 match" in result.output  # sum, count and avg all reproduced
 
 
+@pytest.mark.parametrize(
+    "sample,expected",
+    [
+        ("retail", "3 match, 0 mismatch, 2 unchecked"),
+        ("saas", "2 match, 1 mismatch, 2 unchecked"),  # the deliberately wrong query is caught
+        ("logistics", "3 match, 0 mismatch, 2 unchecked"),
+    ],
+)
+def test_every_bundled_sample_gives_the_documented_result(sample, expected, tmp_path, monkeypatch):
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    result = runner.invoke(cli.app, ["demo", "--sample", sample, "--out", str(tmp_path / sample)])
+    assert result.exit_code == 0, result.output
+    assert expected in result.output
+
+
+def test_unknown_sample_is_a_clean_error(tmp_path):
+    result = runner.invoke(cli.app, ["demo", "--sample", "nope", "--out", str(tmp_path / "x")])
+    assert result.exit_code == 2 and "retail" in result.output
+
+
 def test_run_without_key_exits_2_with_message(tmp_path, shot, monkeypatch):
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
     result = runner.invoke(cli.app, ["run", str(shot), "--out", str(tmp_path / "o")])

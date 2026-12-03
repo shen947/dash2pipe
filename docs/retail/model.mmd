@@ -1,0 +1,13 @@
+erDiagram
+    sales {
+        int order_id PK
+        int region_id FK
+        date order_date
+        float amount
+        bool returned
+    }
+    regions {
+        int region_id PK
+        text name
+    }
+    sales }o--|| regions : "region_id"
