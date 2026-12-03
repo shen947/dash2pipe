@@ -55,6 +55,16 @@ class Metric(BaseModel):
     source: Literal["seen", "guessed"]
 
 
+class MetricCheck(BaseModel):
+    """Result of comparing one metric's SQL, run on the synthetic data, with the screenshot."""
+
+    name: str
+    status: Literal["match", "mismatch", "unchecked", "sql_invalid"]
+    expected: float | None = None
+    actual: float | None = None
+    detail: str = ""
+
+
 class Blueprint(BaseModel):
     title: str
     is_dashboard: bool
