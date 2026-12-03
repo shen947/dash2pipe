@@ -71,11 +71,11 @@ footer{border-top:2px solid var(--ink);padding:26px 0 60px;color:var(--muted);fo
 @media (max-width:860px){.hero,.two,.split{grid-template-columns:1fr}.split>div:first-child{position:static}.sample{grid-template-columns:1fr}.hero{padding-top:12px}
 .receipt{box-shadow:5px 5px 0 var(--ink)}.rrow{grid-template-columns:1.2fr .8fr .8fr auto;font-size:.88rem}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn:hover{transform:none}}
-</style></head><body><div class="wrap"><header class="top"><a class="brand" href="index.html">dash2<i>pipe</i></a><nav><a href="index.html#samples">Samples</a><a href="index.html#run">Run it</a><a href="https://github.com/example/dash2pipe" rel="noopener noreferrer">Source</a></nav></header><section class="hero"><div>
+</style></head><body><div class="wrap"><header class="top"><a class="brand" href="index.html">dash2<i>pipe</i></a><nav><a href="index.html#samples">Samples</a><a href="index.html#run">Run it</a></nav></header><section class="hero"><div>
 <h1>Read a dashboard. Rebuild the data behind it.</h1>
 <p class="sub">Give dash2pipe a screenshot. It guesses the data model, writes the SQL for every metric, builds a
 DuckDB pipeline on seeded fake data, then runs the SQL and compares it with the numbers on screen.</p>
-<div class="btns"><a class="btn primary" href="#samples">See the samples</a><a class="btn" href="#run">Run it yourself</a><a class="btn" href="https://github.com/example/dash2pipe" rel="noopener noreferrer">View the source</a></div>
+<div class="btns"><a class="btn primary" href="#samples">See the samples</a><a class="btn" href="#run">Run it yourself</a></div>
 </div><div class="receipt" aria-label="Example round-trip check"><h2>round-trip check</h2><p class="small muted" style="margin:-6px 0 8px">Skyline Cloud - Subscription health</p><div class="rrow head"><span>Metric</span><span class="v">On screen</span><span class="v">SQL returned</span><span></span></div><div class="rrow" data-row><span>MRR</span><span class="v">AED 480K</span><span class="v">480,000</span><span class="badge match" data-cls="match">match</span></div><div class="rrow" data-row><span>Active Customers</span><span class="v">320</span><span class="v">20</span><span class="badge mismatch" data-cls="mismatch">mismatch</span></div><div class="rrow" data-row><span>ARPA</span><span class="v">AED 1,500</span><span class="v">1,500</span><span class="badge match" data-cls="match">match</span></div><div class="rrow" data-row><span>Monthly Churn</span><span class="v">2.1%</span><span class="v">n/a</span><span class="badge unchecked" data-cls="unchecked">unchecked</span></div><p class="foot">Invented sample. One query in it is deliberately wrong, and the check says so.</p></div></section>
 <div class="band" id="samples"><p class="honest">Inference, not the real schema. <span>Everything here is a best guess from pixels.
 These three dashboards are invented, and nothing is claimed about any real company's systems.</span></p>
@@ -90,7 +90,7 @@ then runs on it and gets one of four results.</p></div>
 <div class="band" id="run"><h2>Run it yourself</h2>
 <p class="muted" style="max-width:44em">Nothing is uploaded to this site. You run dash2pipe on your own machine, with your own
 Anthropic API key, which is read from the environment and never stored. The demo needs no key.</p>
-<div class="codebox"><button class="copy" type="button">Copy</button><pre><code>git clone https://github.com/example/dash2pipe
+<div class="codebox"><button class="copy" type="button">Copy</button><pre><code>git clone https://github.com/YOUR-NAME/dash2pipe
 cd dash2pipe &amp;&amp; pip install .
 
 dash2pipe demo --sample saas --out out        # no API key needed
