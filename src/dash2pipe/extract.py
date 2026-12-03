@@ -36,11 +36,12 @@ class LLMClient(Protocol):
 class AnthropicClient:
     """LLMClient backed by the Anthropic API, using the caller's own key."""
 
-    def __init__(self, api_key: str, model: str, max_tokens: int = 4096) -> None:
+    def __init__(self, api_key: str, model: str, max_tokens: int = 4096, http_client=None) -> None:
         import anthropic
 
         self._anthropic = anthropic
-        self._client = anthropic.Anthropic(api_key=api_key)
+        # http_client is only for tests (a fake transport); normal use leaves it out.
+        self._client = anthropic.Anthropic(api_key=api_key, http_client=http_client, max_retries=1)
         self._model = model
         self._max_tokens = max_tokens
 
